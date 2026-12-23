@@ -1490,6 +1490,33 @@
 .storage-bar-fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#10B981,#34D399);transition:width 0.35s ease;}
 .storage-note{font-size:11.8px;color:var(--muted);line-height:1.45;margin-bottom:10px;}
 .storage-meta{font-size:11.5px;color:#9CA3AF;margin-bottom:10px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+
+/* === Parça Ömrü (#3), Garanti (#5), Akıllı Arama/Etiket (#10) === */
+.overdue-text{color:var(--red) !important;font-weight:900 !important;letter-spacing:0.2px;}
+.tracker-section{margin-top:14px;}
+.tracker-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 9px;}
+.tracker-head-title{font-size:12px;font-weight:800;letter-spacing:0.55px;text-transform:uppercase;color:var(--muted);}
+.part-list,.warranty-list{display:flex;flex-direction:column;gap:9px;}
+.part-card,.warranty-card{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:12px 13px;}
+.part-top,.warranty-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:7px;}
+.part-name{font-size:14px;font-weight:800;color:var(--text);display:flex;align-items:center;gap:6px;}
+.part-sub{font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.35;}
+.part-metrics{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:700;margin-bottom:6px;flex-wrap:wrap;}
+.part-bar{height:6px;border-radius:999px;background:#222228;overflow:hidden;border:1px solid #2A2A32;}
+.part-bar-fill{height:100%;border-radius:999px;transition:width 0.3s ease;}
+.item-actions{display:flex;align-items:center;gap:6px;margin-top:9px;flex-wrap:wrap;}
+.preset-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:11px;}
+.preset-chip{background:#1F1F25;border:1px solid #2E2E36;color:#D4D4D8;border-radius:999px;padding:5px 10px;font-size:11.5px;font-weight:600;cursor:pointer;}
+.preset-chip:active{background:rgba(16,185,129,0.16);border-color:rgba(16,185,129,0.45);color:#34D399;}
+.exp-tags-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;}
+.exp-tag-pill{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(59,130,246,0.14);color:#93C5FD;border:1px solid rgba(59,130,246,0.28);cursor:pointer;}
+.exp-tag-pill.active{background:rgba(16,185,129,0.2);color:#34D399;border-color:rgba(16,185,129,0.45);}
+.smart-filter-extra{display:flex;align-items:center;gap:7px;margin:-4px 0 12px;flex-wrap:wrap;}
+.smart-filter-extra .filter-select{min-width:0;flex:1;padding-right:10px;background-image:none;font-size:12px;}
+.filter-tag-strip{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px;scrollbar-width:none;}
+.filter-tag-strip::-webkit-scrollbar{display:none;}
+.filter-clear-btn{background:rgba(239,68,68,0.14);color:#FCA5A5;border:1px solid rgba(239,68,68,0.3);border-radius:999px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;}
+.empty-mini{font-size:12.5px;color:var(--muted);background:var(--card);border:1px dashed var(--border);border-radius:14px;padding:14px;text-align:center;line-height:1.45;}
 </style>
 </head>
 <body>
@@ -1735,6 +1762,24 @@
         </div>
       </div>
     </div>
+
+    <!-- #3 Sarf Malzeme & Parça Ömrü -->
+    <div class="tracker-section">
+      <div class="tracker-head">
+        <span class="tracker-head-title">Sarf Malzeme & Parça Ömrü</span>
+        <button type="button" class="btn btn-secondary btn-sm" style="padding:5px 11px;font-size:11.5px;" onclick="openPartModal()">+ Parça Ekle</button>
+      </div>
+      <div id="parts-list" class="part-list"></div>
+    </div>
+
+    <!-- #5 Garanti Takip Modülü -->
+    <div class="tracker-section">
+      <div class="tracker-head">
+        <span class="tracker-head-title">Garanti Takip</span>
+        <button type="button" class="btn btn-secondary btn-sm" style="padding:5px 11px;font-size:11.5px;" onclick="openWarrantyModal()">+ Garanti Ekle</button>
+      </div>
+      <div id="warranties-list" class="warranty-list"></div>
+    </div>
   </section>
 
   <!-- ==================== VIEW 2: HARCAMALAR ==================== -->
@@ -1765,15 +1810,23 @@
         <option value="all">Tüm Kategoriler</option>
         <option value="Yakıt">Yakıt</option>
         <option value="Bakım">Bakım</option>
+        <option value="Trafik Sigortası">Trafik Sigortası</option>
+        <option value="Kasko">Kasko</option>
+        <option value="Sigorta/Kasko">Sigorta/Kasko (Genel)</option>
         <option value="Tamir">Tamir</option>
-        <option value="Sigorta/Kasko">Sigorta/Kasko</option>
         <option value="MTV">MTV</option>
         <option value="Lastik">Lastik</option>
         <option value="Yıkama/Aksesuar">Yıkama/Aksesuar</option>
         <option value="Diğer">Diğer</option>
       </select>
-      <input type="text" id="filter-search" class="filter-select" style="padding-right:11px;background-image:none;" placeholder="Not ara..." oninput="renderExpenses()">
+      <input type="text" id="filter-search" class="filter-select" style="padding-right:11px;background-image:none;" placeholder="Servis, not, etiket, dosya ara..." oninput="renderExpenses()">
     </div>
+    <div class="smart-filter-extra">
+      <input type="number" id="filter-min-amount" class="filter-select" inputmode="decimal" placeholder="Min ₺" oninput="renderExpenses()">
+      <input type="number" id="filter-max-amount" class="filter-select" inputmode="decimal" placeholder="Maks ₺" oninput="renderExpenses()">
+      <button type="button" id="filter-clear-btn" class="filter-clear-btn" style="display:none;" onclick="clearExpenseFilters()">Filtreyi Temizle</button>
+    </div>
+    <div id="filter-tag-strip" class="filter-tag-strip" style="display:none;"></div>
 
     <div id="exp-list" class="exp-list"></div>
   </section>
@@ -2053,6 +2106,7 @@
 <input type="file" id="json-file-input" accept=".json,application/json" style="display:none;" onchange="handleJsonRestore(event)">
 <input type="file" id="doc-file-input" accept="image/*,application/pdf" style="display:none;" onchange="handleDocSelected(event)">
 <input type="file" id="exp-receipt-input" accept="image/*,application/pdf" multiple style="display:none;" onchange="handleExpReceiptSelected(event)">
+<input type="file" id="warranty-doc-input" accept="image/*,application/pdf" style="display:none;" onchange="handleWarrantyDocSelected(event)">
 
 <!-- Bottom Navigation Tab Bar -->
 <nav class="tab-bar" aria-label="Ana Navigasyon">
@@ -2190,8 +2244,10 @@
         <select id="inp-exp-cat" onchange="toggleFuelPriceField()">
           <option value="Yakıt">Yakıt</option>
           <option value="Bakım">Bakım</option>
+          <option value="Trafik Sigortası">Trafik Sigortası</option>
+          <option value="Kasko">Kasko</option>
+          <option value="Sigorta/Kasko">Sigorta/Kasko (Genel)</option>
           <option value="Tamir">Tamir</option>
-          <option value="Sigorta/Kasko">Sigorta/Kasko</option>
           <option value="MTV">MTV</option>
           <option value="Lastik">Lastik</option>
           <option value="Yıkama/Aksesuar">Yıkama/Aksesuar</option>
@@ -2215,14 +2271,21 @@
     </div>
     <div class="form-group">
       <label class="field-label" for="inp-exp-note">Not / Açıklama</label>
-      <textarea id="inp-exp-note" placeholder="Örn: Opet full depo, yıllık periyodik bakım..."></textarea>
+      <textarea id="inp-exp-note" placeholder="Örn: Opet full depo, yetkili servis yıllık bakım..."></textarea>
+    </div>
+    <div class="form-group">
+      <label class="field-label" for="inp-exp-tags">Etiketler (virgülle ayırın)</label>
+      <input type="text" id="inp-exp-tags" placeholder="Örn: yetkili servis, opet, yıllık">
     </div>
     <div class="form-group">
       <label class="field-label">Fiş / Fatura (Çoklu Fotoğraf veya PDF)</label>
       <div class="doc-row" style="flex-direction:column;align-items:stretch;padding:10px 11px;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-          <div id="exp-receipt-meta" class="doc-meta" style="margin:0;">Dosya eklenmedi</div>
-          <button type="button" class="btn btn-secondary btn-sm" style="padding:5px 11px;font-size:11.5px;" onclick="triggerExpReceiptUpload()">+ Dosya Ekle</button>
+          <div>
+            <div id="exp-receipt-meta" class="doc-meta" style="margin:0;">Dosya eklenmedi</div>
+            <div style="font-size:10.5px;color:var(--muted);margin-top:2px;">Tek seferde birden fazla fotoğraf veya PDF seçebilirsiniz.</div>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" style="padding:5px 11px;font-size:11.5px;white-space:nowrap;" onclick="triggerExpReceiptUpload()">+ Dosya Ekle</button>
         </div>
         <div id="exp-receipt-list" class="doc-sub-list"></div>
       </div>
@@ -2230,6 +2293,107 @@
     <div class="modal-actions">
       <button type="button" class="btn btn-secondary" onclick="closeModal('modal-expense')">Vazgeç</button>
       <button type="button" class="btn btn-primary" onclick="saveExpenseModal()">Kaydet</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ==================== MODAL: PARÇA ÖMRÜ (#3) ==================== -->
+<div id="modal-part" class="modal-backdrop" onclick="backdropClose(event, 'modal-part')">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <div id="part-modal-title" class="modal-title">Parça / Sarf Malzeme Ekle</div>
+      <button type="button" class="modal-close" onclick="closeModal('modal-part')" aria-label="Kapat">✕</button>
+    </div>
+    <input type="hidden" id="inp-part-id">
+    <input type="hidden" id="inp-part-icon" value="🔩">
+    <div class="preset-chips">
+      <button type="button" class="preset-chip" onclick="applyPartPreset('Akü','🔋',1095,0)">🔋 Akü</button>
+      <button type="button" class="preset-chip" onclick="applyPartPreset('Triger Seti','⚙️',1825,90000)">⚙️ Triger</button>
+      <button type="button" class="preset-chip" onclick="applyPartPreset('Fren Balatası','🛑',730,40000)">🛑 Balata</button>
+      <button type="button" class="preset-chip" onclick="applyPartPreset('Silecek','🌧️',365,0)">🌧️ Silecek</button>
+      <button type="button" class="preset-chip" onclick="applyPartPreset('Polen / Hava Filtresi','🌬️',365,15000)">🌬️ Filtre</button>
+      <button type="button" class="preset-chip" onclick="applyPartPreset('Buji','⚡',0,45000)">⚡ Buji</button>
+      <button type="button" class="preset-chip" onclick="applyPartPreset('Fren Hidroliği','🧪',730,40000)">🧪 Hidrolik</button>
+    </div>
+    <div class="form-group">
+      <label class="field-label" for="inp-part-name">Parça Adı</label>
+      <input type="text" id="inp-part-name" placeholder="Örn: Ön Fren Balatası, Akü...">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="field-label" for="inp-part-date">Son Değişim Tarihi</label>
+        <input type="date" id="inp-part-date">
+      </div>
+      <div class="form-group">
+        <label class="field-label" for="inp-part-km">Son Değişim KM</label>
+        <input type="number" id="inp-part-km" inputmode="numeric" placeholder="Örn: 50000">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="field-label" for="inp-part-period-days">Ömür (Gün - isteğe bağlı)</label>
+        <input type="number" id="inp-part-period-days" inputmode="numeric" placeholder="Örn: 730">
+      </div>
+      <div class="form-group">
+        <label class="field-label" for="inp-part-period-km">Ömür (KM - isteğe bağlı)</label>
+        <input type="number" id="inp-part-period-km" inputmode="numeric" placeholder="Örn: 40000">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="field-label" for="inp-part-note">Not / Marka</label>
+      <input type="text" id="inp-part-note" placeholder="Örn: Bosch, Mutlu 72Ah...">
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-secondary" onclick="closeModal('modal-part')">Vazgeç</button>
+      <button type="button" class="btn btn-primary" onclick="savePartModal()">Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: GARANTİ TAKİP (#5) ==================== -->
+<div id="modal-warranty" class="modal-backdrop" onclick="backdropClose(event, 'modal-warranty')">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <div id="warranty-modal-title" class="modal-title">Garanti Kaydı Ekle</div>
+      <button type="button" class="modal-close" onclick="closeModal('modal-warranty')" aria-label="Kapat">✕</button>
+    </div>
+    <input type="hidden" id="inp-war-id">
+    <div class="form-group">
+      <label class="field-label" for="inp-war-item">Garanti Kapsamı (Araç / Parça)</label>
+      <input type="text" id="inp-war-item" placeholder="Örn: Araç Garantisi, Mutlu Akü, Michelin Lastik">
+    </div>
+    <div class="form-group">
+      <label class="field-label" for="inp-war-provider">Sağlayıcı / Servis</label>
+      <input type="text" id="inp-war-provider" placeholder="Örn: Yetkili Servis, Satıcı Firma">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="field-label" for="inp-war-date">Bitiş Tarihi</label>
+        <input type="date" id="inp-war-date">
+      </div>
+      <div class="form-group">
+        <label class="field-label" for="inp-war-km">KM Sınırı (isteğe bağlı)</label>
+        <input type="number" id="inp-war-km" inputmode="numeric" placeholder="Örn: 100000">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="field-label" for="inp-war-note">Not</label>
+      <input type="text" id="inp-war-note" placeholder="Poliçe/belge no veya koşul...">
+    </div>
+    <div class="form-group">
+      <label class="field-label">Garanti Belgesi (Fotoğraf veya PDF)</label>
+      <div class="doc-row" style="padding:10px 11px;">
+        <div id="war-doc-meta" class="doc-meta" style="margin:0;">Belge eklenmedi</div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn btn-secondary btn-sm" style="padding:5px 10px;font-size:11.5px;" onclick="triggerWarrantyDocUpload()">Seç</button>
+          <button type="button" id="war-doc-clear-btn" class="icon-btn del" style="width:28px;height:28px;display:none;" onclick="clearPendingWarrantyDoc()">✕</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-secondary" onclick="closeModal('modal-warranty')">Vazgeç</button>
+      <button type="button" class="btn btn-primary" onclick="saveWarrantyModal()">Kaydet</button>
     </div>
   </div>
 </div>
@@ -2392,6 +2556,8 @@ const CATEGORY_META = {
   'Yakıt':           { icon: '⛽', color: '#10B981', bg: 'rgba(16,185,129,0.14)' },
   'Bakım':           { icon: '🔧', color: '#3B82F6', bg: 'rgba(59,130,246,0.15)' },
   'Tamir':           { icon: '🛠️', color: '#EF4444', bg: 'rgba(239,68,68,0.14)' },
+  'Trafik Sigortası':{ icon: '🛡️', color: '#8B5CF6', bg: 'rgba(139,92,246,0.15)' },
+  'Kasko':           { icon: '💎', color: '#A855F7', bg: 'rgba(168,85,247,0.16)' },
   'Sigorta/Kasko':   { icon: '🛡️', color: '#8B5CF6', bg: 'rgba(139,92,246,0.15)' },
   'MTV':             { icon: '🏛️', color: '#F59E0B', bg: 'rgba(245,158,11,0.14)' },
   'Lastik':          { icon: '🛞', color: '#06B6D4', bg: 'rgba(6,182,212,0.14)' },
@@ -2492,7 +2658,9 @@ function makeEmptyVehicle(id, carOverrides, trackerOverrides) {
       ...(trackerOverrides || {})
     },
     expenses: [],
-    docs: { traffic: null, kasko: null, maint: [] }
+    docs: { traffic: null, kasko: null, maint: [] },
+    parts: [],
+    warranties: []
   };
 }
 
@@ -2530,7 +2698,9 @@ function normalizeVehicle(v) {
       traffic: (v && v.docs && v.docs.traffic) || null,
       kasko: (v && v.docs && v.docs.kasko) || null,
       maint: (v && v.docs && Array.isArray(v.docs.maint)) ? v.docs.maint : []
-    }
+    },
+    parts: (v && Array.isArray(v.parts)) ? v.parts : [],
+    warranties: (v && Array.isArray(v.warranties)) ? v.warranties : []
   };
 }
 
@@ -3048,18 +3218,23 @@ function daysUntil(iso) {
 }
 
 function statusForDays(days) {
+  if (days < 0) return { cls: 'status-danger', label: 'GECİKTİ!', color: 'var(--red)', hex: '#EF4444', overdue: true };
   if (days < 30) return { cls: 'status-danger', label: 'Dikkat', color: 'var(--red)', hex: '#EF4444' };
   if (days < 90) return { cls: 'status-warn', label: 'Yaklaşıyor', color: 'var(--yellow)', hex: '#F59E0B' };
   return { cls: 'status-safe', label: 'Güvende', color: 'var(--green)', hex: '#10B981' };
 }
 
 function statusForPolicyDays(days) {
+  if (days < 0) return { cls: 'status-danger', label: 'GECİKTİ!', color: 'var(--red)', hex: '#EF4444', overdue: true };
   if (days < 14) return { cls: 'status-danger', label: 'Dikkat', color: 'var(--red)', hex: '#EF4444' };
   if (days < 30) return { cls: 'status-warn', label: 'Yaklaşıyor', color: 'var(--yellow)', hex: '#F59E0B' };
   return { cls: 'status-safe', label: 'Güvende', color: 'var(--green)', hex: '#10B981' };
 }
 
 function statusForMaintenance(daysOrNull, remainingKm) {
+  const dOver = daysOrNull !== null && daysOrNull < 0;
+  const kOver = remainingKm < 0;
+  if (dOver || kOver) return { cls: 'status-danger', label: 'GECİKTİ!', color: 'var(--red)', hex: '#EF4444', segCls: 'filled-danger', overdue: true };
   const dDanger = daysOrNull !== null && daysOrNull < 30;
   const dWarn = daysOrNull !== null && daysOrNull < 90;
   const kDanger = remainingKm < 1000;
@@ -3244,7 +3419,7 @@ function renderGarage() {
     mBadge.innerHTML = `<span class="status-dot"></span>${mSt.label}`;
     document.getElementById('maint-days').innerHTML = mDays >= 0
       ? `${fmtInt(mDays)}<span>Gün</span>`
-      : `<span style="color:var(--red);font-size:24px;font-weight:800;margin:0;">${Math.abs(mDays)} gün geçti</span>`;
+      : `<span class="overdue-text" style="font-size:20px;margin:0;">GECİKTİ! <small style="font-size:12px;font-weight:700;">(${Math.abs(mDays)}g)</small></span>`;
     mBar.style.width = `${mDays <= 0 ? 100 : mPct}%`;
     mBar.style.backgroundColor = mSt.hex;
     document.getElementById('maint-target').textContent = `Hedef: ${fmtDateTR(t.maintDate)}`;
@@ -3270,7 +3445,7 @@ function renderGarage() {
     iBadge.innerHTML = `<span class="status-dot"></span>${iSt.label}`;
     document.getElementById('insp-days').innerHTML = iDays >= 0
       ? `${fmtInt(iDays)}<span>Gün</span>`
-      : `<span style="color:var(--red);font-size:24px;font-weight:800;margin:0;">${Math.abs(iDays)} gün geçti</span>`;
+      : `<span class="overdue-text" style="font-size:20px;margin:0;">GECİKTİ! <small style="font-size:12px;font-weight:700;">(${Math.abs(iDays)}g)</small></span>`;
     iBar.style.width = `${iDays <= 0 ? 100 : iPct}%`;
     iBar.style.backgroundColor = iSt.hex;
     document.getElementById('insp-sub').textContent = `Hedef: ${fmtDateTR(t.inspDate)}`;
@@ -3291,7 +3466,7 @@ function renderGarage() {
 
   document.getElementById('km-remaining').innerHTML = remainingKm >= 0
     ? `${fmtInt(remainingKm)} <span>km kaldı</span>`
-    : `<span style="color:var(--red);font-size:28px;font-weight:800;">${fmtInt(Math.abs(remainingKm))} km aşıldı</span>`;
+    : `<span class="overdue-text" style="font-size:24px;">GECİKTİ! <small style="font-size:13.5px;font-weight:700;">(${fmtInt(Math.abs(remainingKm))} km)</small></span>`;
 
   // 20-segment bar (remaining or used? Showing used progress filled toward target)
   const ratio = Math.max(0, Math.min(1, drivenSince / periodKm));
@@ -3318,7 +3493,7 @@ function renderGarage() {
   } else {
     const trDays = daysUntil(t.trafficDate);
     const trSt = statusForPolicyDays(trDays);
-    trEl.textContent = trDays >= 0 ? `Trafik: ${trDays}g` : `Trafik geçti`;
+    trEl.textContent = trDays >= 0 ? `Trafik: ${trDays}g` : `Trafik: GECİKTİ!`;
     trEl.style.color = trSt.hex;
   }
   const kaEl = document.getElementById('ins-kasko-sub');
@@ -3328,7 +3503,7 @@ function renderGarage() {
   } else {
     const kaDays = daysUntil(t.kaskoDate);
     const kaSt = statusForPolicyDays(kaDays);
-    kaEl.textContent = kaDays >= 0 ? `Kasko: ${kaDays} gün` : `Kasko geçti`;
+    kaEl.textContent = kaDays >= 0 ? `Kasko: ${kaDays} gün` : `Kasko: GECİKTİ!`;
     kaEl.style.color = kaSt.hex;
   }
 
@@ -3338,6 +3513,8 @@ function renderGarage() {
     .reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
   document.getElementById('annual-spend-val').textContent = fmtTL(annualTotal);
   document.getElementById('annual-spend-year').textContent = `${thisYear} Toplam`;
+  if (typeof renderParts === 'function') renderParts();
+  if (typeof renderWarranties === 'function') renderWarranties();
 
   const thisMonthIdx = new Date().getMonth();
   const thisMonthPrefix = `${thisYear}-${String(thisMonthIdx + 1).padStart(2, '0')}`;
@@ -3568,19 +3745,86 @@ function populateYearFilters() {
   populateMonthSelect(document.getElementById('ana-cat-month'), 'all');
 }
 
+let activeTagFilter = '';
+
+function toggleTagFilter(tag) {
+  const norm = String(tag || '').trim().toLowerCase();
+  activeTagFilter = (activeTagFilter === norm) ? '' : norm;
+  renderExpenses();
+}
+
+function clearExpenseFilters() {
+  const cat = document.getElementById('filter-cat');
+  const q = document.getElementById('filter-search');
+  const minEl = document.getElementById('filter-min-amount');
+  const maxEl = document.getElementById('filter-max-amount');
+  const monthEl = document.getElementById('filter-month');
+  if (cat) cat.value = 'all';
+  if (q) q.value = '';
+  if (minEl) minEl.value = '';
+  if (maxEl) maxEl.value = '';
+  if (monthEl) monthEl.value = 'all';
+  activeTagFilter = '';
+  renderExpenses();
+}
+
+function getAllExpenseTags() {
+  const set = new Map();
+  (state.expenses || []).forEach(e => {
+    (Array.isArray(e.tags) ? e.tags : []).forEach(t => {
+      const clean = String(t || '').trim();
+      if (!clean) return;
+      const key = clean.toLowerCase();
+      if (!set.has(key)) set.set(key, clean);
+    });
+  });
+  return Array.from(set.entries()).slice(0, 20);
+}
+
 function renderExpenses() {
   const yearVal = document.getElementById('filter-year').value || 'all';
   const monthEl = document.getElementById('filter-month');
   const monthVal = (monthEl && monthEl.value) || 'all';
   const catVal = document.getElementById('filter-cat').value || 'all';
   const q = (document.getElementById('filter-search').value || '').trim().toLowerCase();
+  const minRaw = (document.getElementById('filter-min-amount') && document.getElementById('filter-min-amount').value) || '';
+  const maxRaw = (document.getElementById('filter-max-amount') && document.getElementById('filter-max-amount').value) || '';
+  const minAmt = minRaw !== '' ? Number(minRaw) : null;
+  const maxAmt = maxRaw !== '' ? Number(maxRaw) : null;
+
+  const hasFilter = (monthVal !== 'all' || catVal !== 'all' || q !== '' || minAmt !== null || maxAmt !== null || activeTagFilter !== '');
+  const clearBtn = document.getElementById('filter-clear-btn');
+  if (clearBtn) clearBtn.style.display = hasFilter ? 'inline-flex' : 'none';
+
+  const tagStrip = document.getElementById('filter-tag-strip');
+  if (tagStrip) {
+    const allTags = getAllExpenseTags();
+    if (allTags.length) {
+      tagStrip.style.display = 'flex';
+      tagStrip.innerHTML = allTags.map(([key, label]) =>
+        `<button type="button" class="exp-tag-pill${activeTagFilter === key ? ' active' : ''}" onclick="toggleTagFilter('${escapeHtml(label)}')">#${escapeHtml(label)}</button>`
+      ).join('');
+    } else {
+      tagStrip.style.display = 'none';
+      tagStrip.innerHTML = '';
+    }
+  }
 
   const filtered = state.expenses
     .filter(e => {
       if (yearVal !== 'all' && (!e.date || !e.date.startsWith(yearVal))) return false;
       if (monthVal !== 'all' && (!e.date || e.date.slice(5, 7) !== monthVal)) return false;
       if (catVal !== 'all' && e.category !== catVal) return false;
-      if (q && !(String(e.note || '').toLowerCase().includes(q) || String(e.category || '').toLowerCase().includes(q))) return false;
+      const amt = Number(e.amount) || 0;
+      if (minAmt !== null && !isNaN(minAmt) && amt < minAmt) return false;
+      if (maxAmt !== null && !isNaN(maxAmt) && amt > maxAmt) return false;
+      const tagsArr = Array.isArray(e.tags) ? e.tags : [];
+      if (activeTagFilter && !tagsArr.some(t => String(t).toLowerCase() === activeTagFilter)) return false;
+      if (q) {
+        const receiptsNames = getExpenseReceipts(e).map(r => String(r.name || '')).join(' ');
+        const hay = `${e.note || ''} ${e.category || ''} ${tagsArr.join(' ')} ${receiptsNames}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
       return true;
     })
     .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
@@ -3606,7 +3850,7 @@ function renderExpenses() {
             <div class="exp-meta">${fmtDateTR(e.date)}${e.km ? ` • ${fmtInt(e.km)} km` : ''}</div>
             ${e.category === 'Yakıt' && Number(e.fuelPrice) > 0 ? `<div class="exp-fuel-tag">⛽ ${new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(e.fuelPrice))} ₺/Lt${Number(e.amount) > 0 ? ` • ≈ ${new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(Number(e.amount) / Number(e.fuelPrice))} Lt` : ''}</div>` : ''}
             ${(() => { const rs = getExpenseReceipts(e); return rs.length ? `<button type="button" class="exp-receipt-btn" onclick="viewExpenseReceipt('${escapeHtml(e.id)}')">🧾 ${rs.length > 1 ? `Fişleri Gör (${rs.length})` : 'Fişi Gör'}</button>` : ''; })()}
-            ${e.note ? `<div class="exp-note">${escapeHtml(e.note)}</div>` : ''}
+            ${e.note ? `<div class="exp-note">${escapeHtml(e.note)}</div>` : ''}${Array.isArray(e.tags) && e.tags.length ? `<div class="exp-tags-row">${e.tags.map(t => `<span class="exp-tag-pill" onclick="toggleTagFilter('${escapeHtml(t)}')">#${escapeHtml(t)}</span>`).join('')}</div>` : ''}
           </div>
         </div>
         <div class="exp-right">
@@ -3710,6 +3954,9 @@ async function handleExpReceiptSelected(event) {
       pendingExpReceipts.push(res);
       added++;
     }
+  }
+  if (event && event.target) {
+    try { event.target.value = ''; } catch (_) {}
   }
   renderExpReceiptUI();
   if (added > 0) {
@@ -4023,6 +4270,8 @@ function openExpenseModal(id) {
     document.getElementById('inp-exp-km').value = item.km || '';
     document.getElementById('inp-exp-fuel-price').value = item.fuelPrice || '';
     document.getElementById('inp-exp-note').value = item.note || '';
+    const tagsInp = document.getElementById('inp-exp-tags');
+    if (tagsInp) tagsInp.value = Array.isArray(item.tags) ? item.tags.join(', ') : '';
     pendingExpReceipts = getExpenseReceipts(item).map(r => ({ ...r }));
   } else {
     document.getElementById('inp-exp-id').value = '';
@@ -4032,11 +4281,86 @@ function openExpenseModal(id) {
     document.getElementById('inp-exp-km').value = state.tracker.currentKm || '';
     document.getElementById('inp-exp-fuel-price').value = '';
     document.getElementById('inp-exp-note').value = '';
+    const tagsInpNew = document.getElementById('inp-exp-tags');
+    if (tagsInpNew) tagsInpNew.value = '';
     pendingExpReceipts = [];
   }
   toggleFuelPriceField();
   renderExpReceiptUI();
   openModal('modal-expense');
+}
+
+function parseTagsInput(raw) {
+  return String(raw || '')
+    .split(',')
+    .map(t => t.trim())
+    .filter(Boolean)
+    .filter((v, i, a) => a.findIndex(x => x.toLowerCase() === v.toLowerCase()) === i)
+    .slice(0, 12);
+}
+
+function syncExpenseReceiptsToDocs(exp) {
+  if (!state.docs) state.docs = { traffic: null, kasko: null, maint: [] };
+  if (!Array.isArray(state.docs.maint)) state.docs.maint = [];
+  const receipts = getExpenseReceipts(exp);
+  const cat = String(exp.category || '');
+  const hay = `${exp.note || ''} ${(exp.tags || []).join(' ')}`.toLowerCase();
+
+  let syncedTarget = '';
+  const isTraffic = cat === 'Trafik Sigortası' || (cat === 'Sigorta/Kasko' && hay.includes('trafik') && !hay.includes('kasko'));
+  const isKasko = cat === 'Kasko' || (cat === 'Sigorta/Kasko' && hay.includes('kasko') && !hay.includes('trafik'));
+  const isMaint = cat === 'Bakım';
+
+  if (isMaint) {
+    // Bu harcamadan daha önce senkronize edilmiş ama artık silinmiş fişleri temizle
+    const activeIds = new Set(receipts.map(r => r.id));
+    state.docs.maint = state.docs.maint.filter(d => {
+      if (d && d.sourceExpenseId === exp.id && d.sourceReceiptId) {
+        return activeIds.has(d.sourceReceiptId);
+      }
+      return true;
+    });
+    receipts.forEach(r => {
+      const exists = state.docs.maint.some(d => d && (d.sourceReceiptId === r.id || d.id === r.id));
+      if (!exists) {
+        state.docs.maint.unshift({
+          id: 'dm_' + r.id,
+          name: `${fmtDateTR(exp.date)} Bakım — ${r.name}`,
+          type: r.type,
+          dataUrl: r.dataUrl,
+          date: exp.date,
+          sourceExpenseId: exp.id,
+          sourceReceiptId: r.id
+        });
+        syncedTarget = 'Bakım Evrakları';
+      }
+    });
+  } else if (isTraffic && receipts.length) {
+    const pick = receipts.find(r => r.type === 'application/pdf') || receipts[0];
+    state.docs.traffic = {
+      id: 'dt_' + pick.id,
+      name: pick.name,
+      type: pick.type,
+      dataUrl: pick.dataUrl,
+      date: exp.date,
+      sourceExpenseId: exp.id,
+      sourceReceiptId: pick.id
+    };
+    syncedTarget = 'Trafik Sigortası Poliçesi';
+  } else if (isKasko && receipts.length) {
+    const pick = receipts.find(r => r.type === 'application/pdf') || receipts[0];
+    state.docs.kasko = {
+      id: 'dk_' + pick.id,
+      name: pick.name,
+      type: pick.type,
+      dataUrl: pick.dataUrl,
+      date: exp.date,
+      sourceExpenseId: exp.id,
+      sourceReceiptId: pick.id
+    };
+    syncedTarget = 'Kasko Poliçesi';
+  }
+  return syncedTarget;
 }
 
 function saveExpenseModal() {
@@ -4049,29 +4373,41 @@ function saveExpenseModal() {
   const fpVal = document.getElementById('inp-exp-fuel-price').value;
   const fuelPrice = (category === 'Yakıt' && fpVal !== '' && Number(fpVal) > 0) ? Number(fpVal) : null;
   const note = document.getElementById('inp-exp-note').value.trim();
+  const tagsInp = document.getElementById('inp-exp-tags');
+  const tags = parseTagsInput(tagsInp ? tagsInp.value : '');
 
   if (!date) { showToast('Lütfen tarih seçin'); return; }
   if (isNaN(amount) || amount <= 0) { showToast('Geçerli bir tutar girin'); return; }
 
+  let savedObj = null;
+  let baseMsg = 'Harcama eklendi';
   if (id) {
     const idx = state.expenses.findIndex(e => e.id === id);
     if (idx > -1) {
-      state.expenses[idx] = { id, date, amount, category, km, fuelPrice, note, receipts: [...pendingExpReceipts] };
+      savedObj = { id, date, amount, category, km, fuelPrice, note, tags, receipts: [...pendingExpReceipts] };
+      state.expenses[idx] = savedObj;
     }
-    showToast('Harcama güncellendi');
+    baseMsg = 'Harcama güncellendi';
   } else {
     const newId = 'e_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-    state.expenses.push({ id: newId, date, amount, category, km, fuelPrice, note, receipts: [...pendingExpReceipts] });
+    savedObj = { id: newId, date, amount, category, km, fuelPrice, note, tags, receipts: [...pendingExpReceipts] };
+    state.expenses.push(savedObj);
     if (km && km > (Number(state.tracker.currentKm) || 0)) {
       state.tracker.currentKm = km;
     }
-    showToast('Harcama eklendi');
   }
+
+  let syncedTarget = '';
+  if (savedObj) {
+    syncedTarget = syncExpenseReceiptsToDocs(savedObj);
+  }
+  showToast(syncedTarget ? `${baseMsg} • ${syncedTarget} bölümüne aktarıldı` : baseMsg);
 
   saveState();
   populateYearFilters();
   renderExpenses();
   renderGarage();
+  renderDocs();
   closeModal('modal-expense');
 }
 
@@ -4801,6 +5137,296 @@ function clearAllExpenses() {
     }
   }, true);
 })();
+
+
+/* ===================== #3 SARF MALZEME & PARÇA ÖMRÜ ===================== */
+function applyPartPreset(name, icon, days, km) {
+  document.getElementById('inp-part-name').value = name;
+  document.getElementById('inp-part-icon').value = icon || '🔩';
+  document.getElementById('inp-part-period-days').value = days > 0 ? String(days) : '';
+  document.getElementById('inp-part-period-km').value = km > 0 ? String(km) : '';
+  if (!document.getElementById('inp-part-km').value && Number(state.tracker.currentKm) > 0) {
+    document.getElementById('inp-part-km').value = String(state.tracker.currentKm);
+  }
+}
+
+function openPartModal(id) {
+  if (!Array.isArray(state.parts)) state.parts = [];
+  const isEdit = Boolean(id);
+  document.getElementById('part-modal-title').textContent = isEdit ? 'Parça Düzenle' : 'Parça / Sarf Malzeme Ekle';
+  if (isEdit) {
+    const p = state.parts.find(x => x.id === id);
+    if (!p) return;
+    document.getElementById('inp-part-id').value = p.id;
+    document.getElementById('inp-part-icon').value = p.icon || '🔩';
+    document.getElementById('inp-part-name').value = p.name || '';
+    document.getElementById('inp-part-date').value = p.lastDate || '';
+    document.getElementById('inp-part-km').value = p.lastKm || '';
+    document.getElementById('inp-part-period-days').value = p.periodDays || '';
+    document.getElementById('inp-part-period-km').value = p.periodKm || '';
+    document.getElementById('inp-part-note').value = p.note || '';
+  } else {
+    document.getElementById('inp-part-id').value = '';
+    document.getElementById('inp-part-icon').value = '🔩';
+    document.getElementById('inp-part-name').value = '';
+    document.getElementById('inp-part-date').value = toLocalISO(new Date());
+    document.getElementById('inp-part-km').value = state.tracker.currentKm || '';
+    document.getElementById('inp-part-period-days').value = '';
+    document.getElementById('inp-part-period-km').value = '';
+    document.getElementById('inp-part-note').value = '';
+  }
+  openModal('modal-part');
+}
+
+function savePartModal() {
+  if (!Array.isArray(state.parts)) state.parts = [];
+  const id = document.getElementById('inp-part-id').value;
+  const name = document.getElementById('inp-part-name').value.trim();
+  const icon = document.getElementById('inp-part-icon').value || '🔩';
+  const lastDate = document.getElementById('inp-part-date').value;
+  const lastKmVal = document.getElementById('inp-part-km').value;
+  const lastKm = lastKmVal !== '' ? Number(lastKmVal) : null;
+  const pDaysVal = document.getElementById('inp-part-period-days').value;
+  const periodDays = pDaysVal !== '' && Number(pDaysVal) > 0 ? Number(pDaysVal) : 0;
+  const pKmVal = document.getElementById('inp-part-period-km').value;
+  const periodKm = pKmVal !== '' && Number(pKmVal) > 0 ? Number(pKmVal) : 0;
+  const note = document.getElementById('inp-part-note').value.trim();
+
+  if (!name) { showToast('Parça adı girin'); return; }
+  if (!periodDays && !periodKm) { showToast('Gün veya KM ömründen en az birini girin'); return; }
+
+  const obj = { id: id || ('p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5)), name, icon, lastDate, lastKm, periodDays, periodKm, note };
+  if (id) {
+    const idx = state.parts.findIndex(x => x.id === id);
+    if (idx > -1) state.parts[idx] = obj;
+    showToast('Parça güncellendi');
+  } else {
+    state.parts.push(obj);
+    showToast('Parça eklendi');
+  }
+  saveState();
+  renderParts();
+  closeModal('modal-part');
+}
+
+function deletePart(id) {
+  confirmAction('Bu parça kaydı silinsin mi?', () => {
+    state.parts = (state.parts || []).filter(x => x.id !== id);
+    saveState();
+    renderParts();
+    showToast('Parça silindi');
+  });
+}
+
+function addDaysISO(isoDate, days) {
+  const d = new Date(isoDate + 'T12:00:00');
+  d.setDate(d.getDate() + days);
+  return toLocalISO(d);
+}
+
+function renderParts() {
+  const wrap = document.getElementById('parts-list');
+  if (!wrap) return;
+  const list = Array.isArray(state.parts) ? state.parts : [];
+  if (!list.length) {
+    wrap.innerHTML = '<div class="empty-mini">Henüz parça eklenmedi. Akü, triger, balata veya silecek ekleyip ömürlerini takip edebilirsiniz.</div>';
+    return;
+  }
+  const currentKm = Number(state.tracker.currentKm) || 0;
+  wrap.innerHTML = list.map(p => {
+    let remDays = null, remKm = null;
+    let ratioUsed = 0;
+    if (p.lastDate && p.periodDays > 0) {
+      const targetIso = addDaysISO(p.lastDate, p.periodDays);
+      remDays = daysUntil(targetIso);
+      ratioUsed = Math.max(ratioUsed, (p.periodDays - remDays) / p.periodDays);
+    }
+    if (p.lastKm !== null && p.lastKm !== undefined && p.periodKm > 0) {
+      remKm = (Number(p.lastKm) + p.periodKm) - currentKm;
+      ratioUsed = Math.max(ratioUsed, (currentKm - Number(p.lastKm)) / p.periodKm);
+    }
+    const isOver = (remDays !== null && remDays < 0) || (remKm !== null && remKm < 0);
+    const isWarn = !isOver && ((remDays !== null && remDays < 45) || (remKm !== null && remKm < 5000));
+    const stCls = isOver ? 'status-danger' : (isWarn ? 'status-warn' : 'status-safe');
+    const stLbl = isOver ? 'GECİKTİ!' : (isWarn ? 'Yaklaşıyor' : 'Güvende');
+    const barHex = isOver ? '#EF4444' : (isWarn ? '#F59E0B' : '#10B981');
+    const pct = Math.max(4, Math.min(100, Math.round(ratioUsed * 100)));
+
+    const daysTxt = remDays === null ? '' : (remDays < 0 ? `<span class="overdue-text">${Math.abs(remDays)} gün geçti</span>` : `${fmtInt(remDays)} gün kaldı`);
+    const kmTxt = remKm === null ? '' : (remKm < 0 ? `<span class="overdue-text">${fmtInt(Math.abs(remKm))} km aşıldı</span>` : `${fmtInt(remKm)} km kaldı`);
+    return `
+      <div class="part-card">
+        <div class="part-top">
+          <div>
+            <div class="part-name"><span>${escapeHtml(p.icon || '🔩')}</span><span>${escapeHtml(p.name)}</span></div>
+            <div class="part-sub">${p.lastDate ? 'Son: ' + fmtDateTR(p.lastDate) : ''}${p.lastKm !== null && p.lastKm !== undefined ? (p.lastDate ? ' • ' : 'Son: ') + fmtInt(p.lastKm) + ' km' : ''}${p.note ? ' • ' + escapeHtml(p.note) : ''}</div>
+          </div>
+          <span class="status-pill ${stCls}"><span class="status-dot"></span>${stLbl}</span>
+        </div>
+        <div class="part-metrics">
+          <span>${daysTxt}</span>
+          <span>${kmTxt}</span>
+        </div>
+        <div class="part-bar"><div class="part-bar-fill" style="width:${isOver ? 100 : pct}%;background:${barHex};"></div></div>
+        <div class="item-actions">
+          <button type="button" class="btn btn-secondary btn-sm" style="padding:4px 10px;font-size:11px;" onclick="openPartModal('${escapeHtml(p.id)}')">Düzenle</button>
+          <button type="button" class="btn btn-danger btn-sm" style="padding:4px 10px;font-size:11px;" onclick="deletePart('${escapeHtml(p.id)}')">Sil</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+/* ===================== #5 GARANTİ TAKİP MODÜLÜ ===================== */
+let pendingWarrantyDoc = null;
+
+function triggerWarrantyDocUpload() {
+  const inp = document.getElementById('warranty-doc-input');
+  inp.value = '';
+  inp.click();
+}
+
+async function handleWarrantyDocSelected(event) {
+  const file = event.target && event.target.files && event.target.files[0];
+  if (!file) return;
+  const res = await processSingleReceiptFile(file);
+  if (event && event.target) { try { event.target.value = ''; } catch (_) {} }
+  if (res) {
+    pendingWarrantyDoc = res;
+    updateWarrantyDocUI();
+    showToast('Garanti belgesi seçildi');
+  }
+}
+
+function clearPendingWarrantyDoc() {
+  pendingWarrantyDoc = null;
+  updateWarrantyDocUI();
+}
+
+function updateWarrantyDocUI() {
+  const meta = document.getElementById('war-doc-meta');
+  const clearBtn = document.getElementById('war-doc-clear-btn');
+  if (!meta) return;
+  if (pendingWarrantyDoc) {
+    meta.textContent = `${pendingWarrantyDoc.type === 'application/pdf' ? '📄' : '🖼️'} ${pendingWarrantyDoc.name}`;
+    if (clearBtn) clearBtn.style.display = 'inline-flex';
+  } else {
+    meta.textContent = 'Belge eklenmedi';
+    if (clearBtn) clearBtn.style.display = 'none';
+  }
+}
+
+function openWarrantyModal(id) {
+  if (!Array.isArray(state.warranties)) state.warranties = [];
+  const isEdit = Boolean(id);
+  document.getElementById('warranty-modal-title').textContent = isEdit ? 'Garanti Düzenle' : 'Garanti Kaydı Ekle';
+  if (isEdit) {
+    const w = state.warranties.find(x => x.id === id);
+    if (!w) return;
+    document.getElementById('inp-war-id').value = w.id;
+    document.getElementById('inp-war-item').value = w.item || '';
+    document.getElementById('inp-war-provider').value = w.provider || '';
+    document.getElementById('inp-war-date').value = w.endDate || '';
+    document.getElementById('inp-war-km').value = w.kmLimit || '';
+    document.getElementById('inp-war-note').value = w.note || '';
+    pendingWarrantyDoc = w.doc ? { ...w.doc } : null;
+  } else {
+    document.getElementById('inp-war-id').value = '';
+    document.getElementById('inp-war-item').value = '';
+    document.getElementById('inp-war-provider').value = '';
+    document.getElementById('inp-war-date').value = '';
+    document.getElementById('inp-war-km').value = '';
+    document.getElementById('inp-war-note').value = '';
+    pendingWarrantyDoc = null;
+  }
+  updateWarrantyDocUI();
+  openModal('modal-warranty');
+}
+
+function saveWarrantyModal() {
+  if (!Array.isArray(state.warranties)) state.warranties = [];
+  const id = document.getElementById('inp-war-id').value;
+  const item = document.getElementById('inp-war-item').value.trim();
+  const provider = document.getElementById('inp-war-provider').value.trim();
+  const endDate = document.getElementById('inp-war-date').value;
+  const kmVal = document.getElementById('inp-war-km').value;
+  const kmLimit = kmVal !== '' && Number(kmVal) > 0 ? Number(kmVal) : null;
+  const note = document.getElementById('inp-war-note').value.trim();
+
+  if (!item) { showToast('Garanti kapsamını girin'); return; }
+  if (!endDate && !kmLimit) { showToast('Bitiş tarihi veya KM sınırı girin'); return; }
+
+  const obj = {
+    id: id || ('w_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5)),
+    item, provider, endDate, kmLimit, note,
+    doc: pendingWarrantyDoc ? { ...pendingWarrantyDoc } : null
+  };
+  if (id) {
+    const idx = state.warranties.findIndex(x => x.id === id);
+    if (idx > -1) state.warranties[idx] = obj;
+    showToast('Garanti güncellendi');
+  } else {
+    state.warranties.push(obj);
+    showToast('Garanti eklendi');
+  }
+  saveState();
+  renderWarranties();
+  closeModal('modal-warranty');
+}
+
+function deleteWarranty(id) {
+  confirmAction('Bu garanti kaydı silinsin mi?', () => {
+    state.warranties = (state.warranties || []).filter(x => x.id !== id);
+    saveState();
+    renderWarranties();
+    showToast('Garanti silindi');
+  });
+}
+
+function viewWarrantyDoc(id) {
+  const w = (state.warranties || []).find(x => x.id === id);
+  if (!w || !w.doc) return;
+  viewDocObject(w.doc);
+}
+
+function renderWarranties() {
+  const wrap = document.getElementById('warranties-list');
+  if (!wrap) return;
+  const list = Array.isArray(state.warranties) ? state.warranties : [];
+  if (!list.length) {
+    wrap.innerHTML = '<div class="empty-mini">Henüz garanti kaydı yok. Araç, akü, lastik veya değişen parçaların garanti bitişini ve belgelerini ekleyebilirsiniz.</div>';
+    return;
+  }
+  const currentKm = Number(state.tracker.currentKm) || 0;
+  wrap.innerHTML = list.map(w => {
+    const remDays = w.endDate ? daysUntil(w.endDate) : null;
+    const remKm = w.kmLimit ? (Number(w.kmLimit) - currentKm) : null;
+    const isOver = (remDays !== null && remDays < 0) || (remKm !== null && remKm < 0);
+    const isWarn = !isOver && ((remDays !== null && remDays < 60) || (remKm !== null && remKm < 10000));
+    const stCls = isOver ? 'status-danger' : (isWarn ? 'status-warn' : 'status-safe');
+    const stLbl = isOver ? 'GECİKTİ!' : (isWarn ? 'Yaklaşıyor' : 'Aktif');
+    const daysTxt = remDays === null ? '' : (remDays < 0 ? `<span class="overdue-text">Süresi ${Math.abs(remDays)} gün önce doldu</span>` : `Bitiş: ${fmtDateTR(w.endDate)} (${fmtInt(remDays)}g)`);
+    const kmTxt = remKm === null ? '' : (remKm < 0 ? `<span class="overdue-text">KM sınırı ${fmtInt(Math.abs(remKm))} km aşıldı</span>` : `Limit: ${fmtInt(w.kmLimit)} km (${fmtInt(remKm)} km kaldı)`);
+    return `
+      <div class="warranty-card">
+        <div class="warranty-top">
+          <div>
+            <div class="part-name"><span>📜</span><span>${escapeHtml(w.item)}</span></div>
+            <div class="part-sub">${w.provider ? escapeHtml(w.provider) : ''}${w.note ? (w.provider ? ' • ' : '') + escapeHtml(w.note) : ''}</div>
+          </div>
+          <span class="status-pill ${stCls}"><span class="status-dot"></span>${stLbl}</span>
+        </div>
+        <div class="part-metrics">
+          <span>${daysTxt}</span>
+          <span>${kmTxt}</span>
+        </div>
+        <div class="item-actions">
+          ${w.doc ? `<button type="button" class="btn btn-primary btn-sm" style="padding:4px 10px;font-size:11px;" onclick="viewWarrantyDoc('${escapeHtml(w.id)}')">📄 Belgeyi Gör</button>` : ''}
+          <button type="button" class="btn btn-secondary btn-sm" style="padding:4px 10px;font-size:11px;" onclick="openWarrantyModal('${escapeHtml(w.id)}')">Düzenle</button>
+          <button type="button" class="btn btn-danger btn-sm" style="padding:4px 10px;font-size:11px;" onclick="deleteWarranty('${escapeHtml(w.id)}')">Sil</button>
+        </div>
+      </div>`;
+  }).join('');
+}
 
 /* ===================== INIT ===================== */
 renderVehicleSwitcher();
